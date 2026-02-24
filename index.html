@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Earth Hourglass Pro</title>
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:#000;
+  font-family:Arial;
+}
+#ui{
+  position:absolute;
+  top:20px;
+  left:20px;
+  color:white;
+}
+button{
+  padding:8px 14px;
+  border:none;
+  background:#1e90ff;
+  color:white;
+  cursor:pointer;
+  border-radius:6px;
+}
+</style>
+</head>
+<body>
+
+<div id="ui">
+  <h2 id="timer">60</h2>
+  <button onclick="restart()">إعادة التشغيل</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+let scene = new THREE.Scene();
+let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+let renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+camera.position.z = 5;
+
+/* إضاءة */
+let light = new THREE.PointLight(0xffffff,1);
+light.position.set(5,5,5);
+scene.add(light);
+
+/* الكرة الأرضية */
+let geometry = new THREE.SphereGeometry(2,64,64);
+let texture = new THREE.TextureLoader().load(
+  "https://threejs.org/examples/textures/land_ocean_ice_cloud_2048.jpg"
+);
+let material = new THREE.MeshStandardMaterial({map:texture});
+let earth = new THREE.Mesh(geometry, material);
+scene.add(earth);
+
+/* الرمل */
+let sandGeometry = new THREE.CylinderGeometry(0.3,0.3,4,32);
+let sandMaterial = new THREE.MeshBasicMaterial({color:0x00c3ff});
+let sand = new THREE.Mesh(sandGeometry, sandMaterial);
+scene.add(sand);
+
+let totalTime = 60;
+let currentTime = totalTime;
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  earth.rotation.y += 0.002;
+
+  // تقليل الرمل حسب الوقت
+  let scale = currentTime / totalTime;
+  sand.scale.y = scale;
+  sand.position.y = -2 + (4 * scale)/2;
+
+  renderer.render(scene, camera);
+}
+animate();
+
+/* عداد */
+let timerDisplay = document.getElementById("timer");
+
+let interval = setInterval(()=>{
+  if(currentTime > 0){
+    currentTime--;
+    timerDisplay.innerText = currentTime;
+  }
+},1000);
+
+function restart(){
+  currentTime = totalTime;
+  timerDisplay.innerText = totalTime;
+}
+</script>
+
+</body>
+</html>
